@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Missão no Tempo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <h3 id="modal-title">Sala Criada!</h3>
+      <p id="modal-body">Compartilhe o código abaixo com seus alunos.</p>
+      <div class="room-code-display" id="modal-code" title="Clique para copiar"></div>
+      <p class="text-muted mt-1" style="font-size:0.75rem;">Clique no código para copiar</p>
+      <div class="mt-3">
+        <button class="btn btn-primary" onclick="closeModal()">Entendido, Iniciar!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen active" id="tela-login">
+    <div class="scroll-wrap">
+      <div class="logo-wrap mt-3">
+        <span class="logo-icon">⏳</span>
+        <div class="logo-title">MISSÃO NO TEMPO</div>
+        <div class="logo-sub">Viaje pelo conhecimento da história</div>
+      </div>
+      <div class="card">
+        <div class="section-heading">Identificação do Viajante</div>
+        <div class="field-group">
+          <label for="login-nome">Seu Nome</label>
+          <input type="text" id="login-nome" placeholder="Ex: João Silva" autocomplete="off" maxlength="40" />
+        </div>
+        <div class="divider"></div>
+        <button class="btn btn-primary btn-block" onclick="entrar('professor')">🎓 Entrar como Professor</button>
+        <button class="btn btn-gold btn-block" onclick="entrar('aluno')">🚀 Entrar como Aluno</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-professor">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">🎓 Painel do Professor</div>
+        <div class="topbar-user" id="prof-nome-topbar"></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="logout()">Sair</button>
+      </div>
+    </div>
+    <div class="scroll-wrap">
+      <div class="card card-wide mt-2 mb-2" id="prof-salas-list" style="display: none;">
+        <div class="section-heading" style="color: var(--accent-gold);">★ Minhas Salas</div>
+        <div id="lista-salas-minhas"></div>
+        <div class="divider"></div>
+        <div class="section-heading" style="color: var(--accent-cyan);">🌐 Salas da Comunidade</div>
+        <div id="lista-salas-outros"></div>
+        <div class="divider"></div>
+        <div class="section-heading" style="color: #9ca3af;">📦 Salas de Exemplo (Mock)</div>
+        <div id="lista-salas-mock"></div>
+      </div>
+
+      <div class="card card-wide mt-2">
+        <div class="section-heading">Nova Missão — Criar Sala</div>
+        <div class="field-group">
+          <label for="tema-sala">Tema da Sala</label>
+          <input type="text" id="tema-sala" placeholder="Ex: Segunda Guerra Mundial" maxlength="80" />
+        </div>
+        <div class="divider"></div>
+        <div class="section-heading">Perguntas e Respostas</div>
+        <p class="text-muted mb-2" style="font-size:0.78rem;">Respostas devem ter apenas uma palavra.</p>
+        <div id="perguntas-container"></div>
+        <button class="btn btn-secondary mt-1" onclick="adicionarPar()">+ Adicionar Pergunta</button>
+        <div class="divider"></div>
+        <button class="btn btn-primary btn-block mt-2" onclick="salvarSala()">⚡ Salvar e Gerar Sala</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-aluno-menu">
+    <div class="topbar">
+      <div class="topbar-title">⏳ Missão no Tempo</div>
+      <div class="topbar-user" id="aluno-menu-saudacao"></div>
+    </div>
+    <div class="mc-menu-wrap">
+        <div class="logo-wrap" style="margin-bottom: 3rem;">
+          <span class="logo-icon" style="font-size: 5rem;">⏳</span>
+          <div class="logo-title" style="font-size: 3rem; text-shadow: 0 4px 15px rgba(0,212,255,0.5);">MISSÃO NO TEMPO</div>
+        </div>
+        
+        <div class="mc-btn-group">
+            <button class="btn btn-primary btn-block mc-btn" onclick="irParaMissoes()">▶ Explorar Missões</button>
+            <button class="btn btn-secondary btn-block mc-btn" onclick="irParaOpcoes()">⚙ Opções</button>
+            <button class="btn btn-secondary btn-block mc-btn" onclick="irParaCreditos()">👥 Créditos</button>
+            <button class="btn btn-secondary btn-block mc-btn" onclick="logout()" style="margin-top: 1rem; border-color: rgba(239,68,68,0.3); color: #fca5a5;">Sair do Jogo</button>
+        </div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-aluno-missoes">
+    <div class="topbar">
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="voltarParaMenuAluno()">← Voltar</button>
+      </div>
+      <div class="topbar-title">🌌 Missões Disponíveis</div>
+    </div>
+    
+    <div class="scroll-wrap" style="padding-top: 1.5rem;">
+      <div class="portal-ring" style="width: 100px; height: 100px; margin-bottom: 1rem; flex-shrink: 0;"></div>
+      
+      <div class="portal-input-row" style="margin-bottom: 2rem;">
+        <input type="text" id="codigo-sala-input" placeholder="NOVO CÓDIGO" maxlength="6" autocomplete="off" />
+        <button class="btn btn-primary" onclick="entrarNaSala()">Acionar Portal</button>
+      </div>
+
+      <div class="card card-wide" style="width: 100%;">
+        <div class="section-heading" style="color: var(--accent-cyan);">Diário do Viajante (Salas Visitadas)</div>
+        <div id="lista-salas-aluno">
+            </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-gameplay">
+    <div class="topbar">
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="abandonarPartida()">← Abortar</button>
+      </div>
+      <div class="topbar-title" id="gameplay-tema">Missão</div>
+      <div style="display:flex; gap: 0.5rem;">
+        <div class="score-chip" style="background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); color: var(--accent-cyan);">
+          ⏱ <span id="gameplay-timer">00:00</span>
+        </div>
+        <div class="score-chip">⭐ <span id="gameplay-score">0</span></div>
+      </div>
+    </div>
+    
+    <div class="game-area">
+      <div id="mission-complete-banner" class="mission-complete">
+        <div style="font-size:3rem;margin-bottom:0.5rem;">🏆</div>
+        <h2>Missão Concluída!</h2>
+        <p>"A linha do tempo foi restaurada."</p>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="voltarAoMenu()">Menu de Missões</button>
+            <button class="btn btn-gold" onclick="abrirRankingFinal()">Ver Ranking Global</button>
+        </div>
+      </div>
+      <div class="cody-grid-container" id="cody-grid-container"></div>
+      <div class="clue-panel" id="clue-panel">
+        <div class="clue-number" id="clue-number">1</div>
+        <div class="clue-text" id="clue-text">Selecione uma palavra...</div>
+        <div class="multiplier-badge" id="clue-multiplier" title="Multiplicador de Tempo">1.0x</div>
+      </div>
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-ranking">
+    <div class="topbar">
+      <div class="topbar-title">🏆 Ranking da Sala</div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="voltarAoMenu()">← Voltar</button>
+      </div>
+    </div>
+    <div class="scroll-wrap">
+      <div class="card card-wide mt-2">
+        <div class="logo-wrap" style="margin-bottom:1rem;">
+          <h2 id="ranking-tema" style="color: var(--accent-gold); font-size: 1.8rem;">Tema da Sala</h2>
+          <p class="text-muted" id="ranking-codigo">CÓDIGO</p>
+        </div>
+        <div class="divider"></div>
+        <div class="ranking-header">
+            <span>Posição</span>
+            <span>Viajante</span>
+            <span>Tempo</span>
+            <span>Pontuação</span>
+        </div>
+        <div id="ranking-list-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-opcoes">
+    <div class="topbar">
+      <div class="topbar-title">⚙ Opções</div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="opcoes-voltar-btn">← Voltar</button>
+      </div>
+    </div>
+    <div class="scroll-wrap">
+      <div class="card mt-2">
+        <div class="section-heading">Acessibilidade</div>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            Modo Daltônico
+            <small>Substitui vermelho/verde por laranja/azul</small>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="daltonico-toggle" onchange="salvarOpcoes()" />
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="tela-creditos">
+    <div class="topbar">
+      <div class="topbar-title">👥 Créditos</div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="creditos-voltar-btn">← Voltar</button>
+      </div>
+    </div>
+    <div class="scroll-wrap">
+      <div class="card mt-2">
+        <div class="logo-wrap" style="margin-bottom:1.5rem;">
+          <span class="logo-icon" style="font-size:2.5rem;">⏳</span>
+          <div class="logo-title" style="font-size:1.4rem;">MISSÃO NO TEMPO</div>
+        </div>
+        <div class="section-heading">Time de Desenvolvimento</div>
+        <div class="credit-card">
+          <div class="credit-avatar">LK</div>
+          <div><div class="credit-name">Lucas Kumegawa de Godoi</div></div>
+        </div>
+        <div class="credit-card">
+          <div class="credit-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">MH</div>
+          <div><div class="credit-name">Murilo Hitoshi Kumegawa</div></div>
+        </div>
+        <div class="credit-card">
+          <div class="credit-avatar" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);">JV</div>
+          <div><div class="credit-name">Julia Vitoria Medeiros de Almeida</div></div>
+        </div>
+        <div class="credit-card">
+          <div class="credit-avatar" style="background:linear-gradient(135deg,#22c55e,#0891b2);">MM</div>
+          <div><div class="credit-name">Murilo Melo Schlichting</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
